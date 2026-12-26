@@ -114,6 +114,41 @@ jobs:
             codesign --display --verbose=2 --entitlements - "$BUNDLE"
           done
 
+      - name: Notarize app
+        env:
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+          APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
+          APPLE_API_PRIVATE_KEY: ${{ secrets.APPLE_API_PRIVATE_KEY }}
+        run: |
+          APP="build/Build/Products/Release/Diznfo.app"
+          KEY="$RUNNER_TEMP/api-key.p8"
+          AUTH=(--key "$KEY" --key-id "$APPLE_API_KEY" --issuer "$APPLE_API_ISSUER")
+
+          trap 'rm -f "$KEY"' EXIT
+          printf '%s\n' "$APPLE_API_PRIVATE_KEY" > "$KEY"
+
+          ditto -c -k --keepParent "$APP" "$RUNNER_TEMP/notarize.zip"
+
+          # A rejected submission can still exit with 0, so the status decides.
+          RESULT=$(xcrun notarytool submit "$RUNNER_TEMP/notarize.zip" "${AUTH[@]}" --wait --output-format json) || true
+          echo "$RESULT"
+          STATUS=$(jq -r .status <<< "$RESULT") || true
+
+          if [[ "$STATUS" != Accepted ]]; then
+            ID=$(jq -r '.id // empty' <<< "$RESULT") || true
+
+            if [[ -n "$ID" ]]; then
+              xcrun notarytool log "$ID" "${AUTH[@]}" || true
+            fi
+
+            echo "::error::Apple didn't accept the app for notarization (status: ${STATUS:-none})"
+            exit 1
+          fi
+
+          xcrun stapler staple "$APP"
+          xcrun stapler validate "$APP"
+          spctl -a -vv "$APP"
+
       - name: Package app
         run: |
           APP="build/Build/Products/Release/Diznfo.app"

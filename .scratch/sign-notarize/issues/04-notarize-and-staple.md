@@ -4,9 +4,13 @@
 
 **Blocked by:** 03 (Developer ID signing).
 
-**Status:** ready-for-agent
+**Status:** ready-for-human
 
 - [ ] In a dry run, both builds log notarization as accepted and staple the app
 - [ ] The run fails with a clear message when Apple rejects the app
 - [ ] `spctl -a -vv` on the app from each zip reports `source=Notarized Developer ID`, and `xcrun stapler validate` succeeds
 - [ ] A dry-run zip downloaded through a browser (so it's quarantined) opens with only the "downloaded from the internet" prompt, and a `.nfo` file previews in Finder
+
+## Comments
+
+Implemented, not yet committed. `actionlint` passes; the step itself has not run. Left to do: commit, push, run the workflow by hand, then check the "Notarize app" log, run `spctl -a -vv` and `xcrun stapler validate` on the app from each zip, and test a browser download. The rejection path is untested.
