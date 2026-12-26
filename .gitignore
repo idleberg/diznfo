@@ -6,6 +6,7 @@ diznfo.xcodeproj/
 build/
 *.nfo
 *.diz
+mise.local.toml
 
 PLAN.md
 README.md

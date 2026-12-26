@@ -50,6 +50,7 @@ targets:
       path: App/Info.plist
       properties:
         CFBundleName: Diznfo
+        CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleIconFile: AppIcon
         LSMinimumSystemVersion: "14.0"
         LSApplicationCategoryType: public.app-category.utilities
@@ -113,6 +114,7 @@ targets:
       path: Extension/Info.plist
       properties:
         CFBundleDisplayName: Diznfo Preview
+        CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundlePackageType: XPC!
         NSExtension:
           NSExtensionPointIdentifier: com.apple.quicklook.preview
